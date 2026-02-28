@@ -34,15 +34,6 @@ jwt:
   access-token-expiry: 900000
   refresh-token-expiry: 604800000
 
-# AWS S3 Configuration
-aws:
-  region: ${AWS_REGION:me-south-1}
-  s3:
-    bucket-name: ${AWS_S3_BUCKET}
-  credentials:
-    access-key: ${AWS_ACCESS_KEY}
-    secret-key: ${AWS_SECRET_KEY}
-
 # Email Validation
 app:
   email:

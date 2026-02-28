@@ -31,6 +31,18 @@ public class CertificateController {
         return ResponseEntity.ok(certificateService.getPublicCertificates(teacherId));
     }
 
+    /** Serve file bytes directly from DB — no S3 needed */
+    @GetMapping("/{id}/file")
+    public ResponseEntity<byte[]> downloadFile(@PathVariable Long id) {
+        byte[] data = certificateService.downloadFile(id);
+        String type = certificateService.getFileType(id);
+        MediaType mediaType = "IMAGE".equals(type) ? MediaType.IMAGE_JPEG : MediaType.APPLICATION_PDF;
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(HttpHeaders.CACHE_CONTROL, "max-age=86400")
+                .body(data);
+    }
+
     @PostMapping
     public ResponseEntity<CertificateResponse> create(
             @Valid @RequestBody CertificateRequest request,

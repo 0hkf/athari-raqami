@@ -18,6 +18,7 @@ public class CertificateResponse {
     private String issueDate;
     private String fileUrl;
     private String fileType;
+    private String fileName;
     private Boolean isPublic;
     private Long userId;
     private String ownerName;

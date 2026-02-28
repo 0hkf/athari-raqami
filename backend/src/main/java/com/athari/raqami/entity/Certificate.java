@@ -35,11 +35,16 @@ public class Certificate {
     @Column(name = "issue_date")
     private String issueDate;
 
-    @Column(name = "file_url")
-    private String fileUrl;
+    @Column(name = "file_name")
+    private String fileName;
 
     @Column(name = "file_type")
     private String fileType; // "IMAGE" or "PDF"
+
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @Column(name = "file_data", columnDefinition = "BYTEA")
+    private byte[] fileData;
 
     @Column(name = "is_public")
     @Builder.Default

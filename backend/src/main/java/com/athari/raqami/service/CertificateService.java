@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @Service
@@ -17,10 +18,9 @@ public class CertificateService {
 
     private final CertificateRepository certificateRepository;
     private final UserRepository userRepository;
-    private final S3Service s3Service;
 
-    private static final List<String> ALLOWED_TYPES = List.of("image/jpeg", "image/png", "image/webp",
-            "application/pdf");
+    private static final List<String> ALLOWED_TYPES = List.of(
+            "image/jpeg", "image/png", "image/webp", "application/pdf");
 
     @Transactional
     public CertificateResponse create(CertificateRequest request, String userEmail) {
@@ -41,17 +41,30 @@ public class CertificateService {
     public String uploadFile(Long certId, MultipartFile file, String userEmail) {
         Certificate cert = getOwnedCertificate(certId, userEmail);
         validateFileType(file);
-
-        // Delete old file if exists
-        if (cert.getFileUrl() != null) {
-            s3Service.deleteFile(cert.getFileUrl());
+        try {
+            cert.setFileData(file.getBytes());
+            cert.setFileName(file.getOriginalFilename());
+            cert.setFileType(file.getContentType().startsWith("image") ? "IMAGE" : "PDF");
+            certificateRepository.save(cert);
+            return "/api/certificates/" + certId + "/file";
+        } catch (IOException e) {
+            throw BusinessException.badRequest("فشل في رفع الملف");
         }
+    }
 
-        String url = s3Service.uploadFile(file, cert.getUser().getId());
-        cert.setFileUrl(url);
-        cert.setFileType(file.getContentType().startsWith("image") ? "IMAGE" : "PDF");
-        certificateRepository.save(cert);
-        return url;
+    public byte[] downloadFile(Long certId) {
+        Certificate cert = certificateRepository.findById(certId)
+                .orElseThrow(() -> BusinessException.notFound("الشهادة غير موجودة"));
+        if (cert.getFileData() == null) {
+            throw BusinessException.notFound("لا يوجد ملف مرفق لهذه الشهادة");
+        }
+        return cert.getFileData();
+    }
+
+    public String getFileType(Long certId) {
+        return certificateRepository.findById(certId)
+                .map(Certificate::getFileType)
+                .orElseThrow(() -> BusinessException.notFound("الشهادة غير موجودة"));
     }
 
     public List<CertificateResponse> getMyCertificates(String userEmail) {
@@ -93,8 +106,6 @@ public class CertificateService {
     @Transactional
     public void delete(Long certId, String userEmail) {
         Certificate cert = getOwnedCertificate(certId, userEmail);
-        if (cert.getFileUrl() != null)
-            s3Service.deleteFile(cert.getFileUrl());
         certificateRepository.delete(cert);
     }
 
@@ -119,7 +130,7 @@ public class CertificateService {
             throw BusinessException.badRequest("نوع الملف غير مدعوم. الأنواع المسموحة: JPEG, PNG, WebP, PDF");
         }
         if (file.getSize() > 20 * 1024 * 1024) {
-            throw BusinessException.badRequest("حجم الملف يجب أن لا يتجاوز 20 ميجابايت");
+            throw BusinessException.badRequest("حجم الملف يجب ألا يتجاوز 20 ميجابايت");
         }
     }
 
@@ -127,6 +138,11 @@ public class CertificateService {
         double avg = cert.getEvaluations() == null ? 0.0
                 : cert.getEvaluations().stream()
                         .mapToInt(e -> e.getRating()).average().orElse(0.0);
+
+        String fileUrl = cert.getFileData() != null
+                ? "/api/certificates/" + cert.getId() + "/file"
+                : null;
+
         return CertificateResponse.builder()
                 .id(cert.getId())
                 .title(cert.getTitle())
@@ -134,8 +150,9 @@ public class CertificateService {
                 .category(cert.getCategory())
                 .issuerName(cert.getIssuerName())
                 .issueDate(cert.getIssueDate())
-                .fileUrl(cert.getFileUrl())
+                .fileUrl(fileUrl)
                 .fileType(cert.getFileType())
+                .fileName(cert.getFileName())
                 .isPublic(cert.getIsPublic())
                 .userId(cert.getUser().getId())
                 .ownerName(cert.getUser().getName())
