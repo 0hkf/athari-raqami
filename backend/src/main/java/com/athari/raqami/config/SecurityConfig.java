@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.*;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -36,15 +37,19 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/search/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/profiles/**").permitAll()
-                        // Teacher only
+                        // Teacher only - write access to certificates
                         .requestMatchers(HttpMethod.POST, "/api/certificates/**").hasRole("TEACHER")
                         .requestMatchers(HttpMethod.PUT, "/api/certificates/**").hasRole("TEACHER")
                         .requestMatchers(HttpMethod.DELETE, "/api/certificates/**").hasRole("TEACHER")
                         .requestMatchers(HttpMethod.PATCH, "/api/certificates/**").hasRole("TEACHER")
-                        // Principal only
-                        .requestMatchers("/api/evaluations/**").hasRole("PRINCIPAL")
+                        // Principal only - writing evaluations and school dashboard
+                        .requestMatchers(HttpMethod.POST, "/api/evaluations/**").hasRole("PRINCIPAL")
+                        .requestMatchers(HttpMethod.PUT, "/api/evaluations/**").hasRole("PRINCIPAL")
                         .requestMatchers("/api/schools/**").hasRole("PRINCIPAL")
-                        // All authenticated
+                        // Evaluations GET - any authenticated user (teacher sees her own cert's
+                        // ratings)
+                        .requestMatchers(HttpMethod.GET, "/api/evaluations/**").authenticated()
+                        // All other requests - must be authenticated
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())

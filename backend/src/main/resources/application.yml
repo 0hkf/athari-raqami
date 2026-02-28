@@ -3,9 +3,9 @@ spring:
     name: athari-raqami
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/athari_raqami
-    username: athari_user
-    password: athari_pass
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/athari_raqami}
+    username: ${DB_USERNAME:athari_user}
+    password: ${DB_PASSWORD:athari_pass}
     driver-class-name: org.postgresql.Driver
 
   jpa:
@@ -24,33 +24,33 @@ spring:
       max-request-size: 20MB
 
 server:
-  port: 8080
+  port: ${PORT:8080}
   error:
     include-message: always
 
 # JWT Configuration
 jwt:
-  secret: 4b9f2a1d8e3c7b5a2f6e9d0c4a8b1e3f7d5c2a9b6e4f1d8c3b7a5e2f9d0c6a4  # Change in production!
-  access-token-expiry: 900000       # 15 minutes in ms
-  refresh-token-expiry: 604800000   # 7 days in ms
+  secret: ${JWT_SECRET}
+  access-token-expiry: 900000
+  refresh-token-expiry: 604800000
 
 # AWS S3 Configuration
 aws:
-  region: me-south-1   # Bahrain (closest to KSA)
+  region: ${AWS_REGION:me-south-1}
   s3:
-    bucket-name: athari-raqami-files
+    bucket-name: ${AWS_S3_BUCKET}
   credentials:
-    access-key: YOUR_AWS_ACCESS_KEY    # Replace with real key
-    secret-key: YOUR_AWS_SECRET_KEY    # Replace with real key
+    access-key: ${AWS_ACCESS_KEY}
+    secret-key: ${AWS_SECRET_KEY}
 
 # Email Validation
 app:
   email:
     allowed-domain-pattern: "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.moe\\.gov\\.sa$"
   cors:
-    allowed-origins: "http://localhost:5173"
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
 
 logging:
   level:
-    com.athari: DEBUG
+    com.athari: INFO
     org.springframework.security: WARN
