@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: athari-raqami-db
+    environment:
+      POSTGRES_DB: athari_raqami
+      POSTGRES_USER: athari_user
+      POSTGRES_PASSWORD: athari_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
