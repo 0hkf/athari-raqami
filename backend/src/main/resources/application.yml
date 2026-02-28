@@ -30,7 +30,7 @@ server:
 
 # JWT Configuration
 jwt:
-  secret: ${JWT_SECRET}
+  secret: ${JWT_SECRET:AtHaRiLoCaLdEvSeCrEtKeY2024VeryLongKeyForJWTSigning!}
   access-token-expiry: 900000
   refresh-token-expiry: 604800000
 

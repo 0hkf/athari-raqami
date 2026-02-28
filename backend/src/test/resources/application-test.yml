@@ -1,0 +1,25 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/athari_raqami
+    username: athari_user
+    password: athari_pass
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 20MB
+      max-request-size: 20MB
+
+jwt:
+  secret: TestSecretKeyForJWTAtHaRiRaQaMi2024VeryLongSuperKey!
+  access-token-expiry: 900000
+  refresh-token-expiry: 604800000
+
+app:
+  email:
+    allowed-domain-pattern: "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.moe\\.gov\\.sa$"
+  cors:
+    allowed-origins: http://localhost:5173
